@@ -114,6 +114,12 @@ distributions with glibc 2.36 or newer (Debian 12, Ubuntu 24.04 and later):
 `chmod +x` it and start it. Then install the udev rule once (*Tools → Install camera
 access rule*, or the script below) and replug the camera.
 
+X11, OpenGL, fontconfig and freetype are not in the AppImage; they come from the system. A
+minimal installation can lack `libOpenGL.so.0`, and the program then stops at start with
+`error while loading shared libraries: libOpenGL.so.0`. Install it with
+`sudo apt install libopengl0` (Debian, Ubuntu) or `sudo dnf install libglvnd-opengl` (Fedora).
+On a bare Ubuntu 24.04 this was the only library missing.
+
 To build from source instead, requirements: Qt 6.4+, libusb-1.0, CMake 3.24+, a C++20 compiler (GCC 12 or newer).
 Built and tested on Debian 12 (Qt 6.4) and Debian 13 (Qt 6.8). Other distributions
 with Qt 6.4 or newer should work (Ubuntu 24.04, current Fedora); Ubuntu 22.04 ships

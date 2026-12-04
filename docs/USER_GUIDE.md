@@ -12,7 +12,9 @@
 - *Linux:* make `DMImaging-Linux-x86_64.AppImage` executable and start it; then install
   the camera access rule once with *Tools → Install camera access rule* and replug the camera.
   (From a source checkout, `sudo bash driver/install_udev_rule.sh` does the same.) Do this again
-  after upgrading from 1.2.0 or older: the rule's file changed.
+  after upgrading from 1.2.0 or older: the rule's file changed. If the program does not start and
+  reports that `libOpenGL.so.0` is missing, install it: `sudo apt install libopengl0` (Debian,
+  Ubuntu) or `sudo dnf install libglvnd-opengl` (Fedora).
 
 The downloads are on the project's GitHub releases page (see the README).
 

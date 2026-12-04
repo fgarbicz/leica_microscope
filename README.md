@@ -215,7 +215,10 @@ images are kept.
 runs without installing anything, on Debian 12, Ubuntu 24.04 and newer (any x86_64
 distribution with glibc 2.36 or later): `chmod +x DMImaging-Linux-x86_64.AppImage` and
 start it. It carries its own Qt and libusb; the camera still needs the udev rule below
-(*Tools → Install camera access rule* installs it). Or build and install from source:
+(*Tools → Install camera access rule* installs it). OpenGL comes from the system: if the
+program stops at start with `libOpenGL.so.0: cannot open shared object file`, install it
+(`sudo apt install libopengl0` on Debian and Ubuntu, `sudo dnf install libglvnd-opengl` on
+Fedora). Or build and install from source:
 
 ```bash
 sudo apt install qt6-base-dev qt6-svg-dev libusb-1.0-0-dev cmake ninja-build build-essential
