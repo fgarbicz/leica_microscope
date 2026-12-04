@@ -1,0 +1,16 @@
+# Leica DMC6200 microscope camera (Jenoptik GRYPHAX, Cypress FX3): give the
+# logged-in desktop user access so DM Imaging can talk to it without root.
+#
+#   sudo cp driver/70-leica-dmc6200.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#
+# then unplug and replug the camera.
+#
+# The file number must be below 73: systemd applies the "uaccess" tag in 73-seat-late.rules, so a rule
+# numbered later sets the tag too late and only GROUP="plugdev" is left, a group that Fedora, Arch and
+# openSUSE do not have. (was: 99-leica-dmc6200.rules)
+#
+# Two lines on purpose: where the plugdev group does not exist, udev rejects GROUP="plugdev" (on some versions
+# the whole line), and the uaccess line must not go with it.
+SUBSYSTEM=="usb", ATTR{idVendor}=="1711", ATTR{idProduct}=="30e0", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1711", ATTR{idProduct}=="30e0", MODE="0660", GROUP="plugdev"

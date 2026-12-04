@@ -1,0 +1,57 @@
+# Windows installer and Linux AppImage for DM Imaging (the macOS disk image is made locally with tools/make_dmg.sh).
+# Both jobs run the project's own packaging scripts, which build, run the tests and package.
+# Installers are uploaded as workflow artifacts and attached to a release with tools/publish_release.sh.
+name: build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # the build puts the commit hash into Help > About
+      # build.ps1 looks for Qt in %USERPROFILE%\devtools\Qt\6.8.3\msvc2022_64
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          dir: ${{ github.workspace }}\..\qt
+          cache: true
+      - name: Put Qt where build.ps1 expects it
+        shell: pwsh
+        run: |
+          $want = "$env:USERPROFILE\devtools\Qt\6.8.3"
+          New-Item -ItemType Directory -Force $want | Out-Null
+          $have = Split-Path $env:QT_ROOT_DIR -Parent
+          Write-Host "Qt installed at $env:QT_ROOT_DIR"
+          cmd /c mklink /J "$want\msvc2022_64" "$env:QT_ROOT_DIR"
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install markdown   # the user guide as HTML for the Start menu
+      - name: Build, test and package
+        shell: pwsh
+        run: |
+          .\tools\make_installer.ps1
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Build, test and package in a Debian 12 container
+        run: tools/make_appimage.sh --docker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-Linux
+          path: dist/*.AppImage
+          if-no-files-found: error
